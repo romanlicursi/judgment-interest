@@ -167,12 +167,12 @@ function read(key, input) {
     const unpublished = s.data === 'prime'
       ? `The newest prime rate here is from ${fmtDate(PRIME_LAST)}.`
       : s.calendar || key === 'ohio'
-        ? `${s.name} has not published the ${nextYear} rate yet.`
-        : `${s.name} has not published the rate for this date yet.`;
+        ? `This page does not have the ${nextYear} ${s.name} rate yet.`
+        : `This page does not have the ${s.name} rate for this date yet.`;
     if (start > maxStart) fail('start', `${unpublished} Use a ${startName} up to ${fmtDate(maxStart)}.`);
     if (s.calendar && end && end > maxStart) fail('end', `${unpublished} Use an end date up to ${fmtDate(maxStart)}.`);
     else if (!s.calendar && maxEnd && end && end > maxEnd) {
-      fail('end', `${s.name} has not published the rate for ${fmtDate(addDays(maxStart, 1))} yet. Use an end date up to ${fmtDate(maxEnd)}.`);
+      fail('end', `This page does not have the ${s.name} rate for ${fmtDate(addDays(maxStart, 1))} yet. Use an end date up to ${fmtDate(maxEnd)}.`);
     }
   }
   return { errors, amount, start, end, rate };

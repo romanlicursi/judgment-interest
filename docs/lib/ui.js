@@ -142,7 +142,16 @@ export function runTool(key) {
   const { earliest } = STATES[key];
   const latest = latestStart(key);
   const twoBack = addMonths(today, -24);
-  if (!form.elements.end.value) form.elements.end.value = today;
+  // A state that prices each calendar year may not have this year's rate yet. Open on the last day that works, and say so.
+  const { end } = form.elements;
+  const behind = STATES[key].calendar && today > latest;
+  if (!end.value) end.value = behind ? latest : today;
+  if (behind) {
+    const hint = el('span', 'hint', `This page does not have the ${today.slice(0, 4)} ${STATES[key].name} rate yet, so the end date starts at ${fmtDate(latest)}.`);
+    hint.id = 'end-hint';
+    end.setAttribute('aria-describedby', hint.id);
+    end.after(hint);
+  }
   if (!form.elements.start.value) form.elements.start.value = twoBack < earliest ? earliest : twoBack > latest ? latest : twoBack;
 
   form.addEventListener('input', update);
