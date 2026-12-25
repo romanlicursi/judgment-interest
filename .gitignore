@@ -1,0 +1,6 @@
+.dashboard/
+node_modules/
+MORNING.md
+STATE.md
+choices.md
+.DS_Store

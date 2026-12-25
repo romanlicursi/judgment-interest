@@ -1,0 +1,12 @@
+{
+  "name": "judgment-interest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.js",
+    "refresh": "node scripts/refresh.mjs",
+    "serve": "python3 -m http.server 8123 --directory docs"
+  }
+}
