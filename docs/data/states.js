@@ -5,7 +5,7 @@
 export const STATES = {
   texas: { name: 'Texas', data: 'texas', earliest: '2000-01-01', step: 12, fixed: true, compounds: true, cap: 18000 },
   ohio: { name: 'Ohio', data: 'ohio', earliest: '2017-01-01', fixed: true },
-  michigan: { name: 'Michigan', data: 'michigan', earliest: '2002-07-01', step: 6, compounds: true, cap: 13000, startName: 'filing date', startLabel: 'Date the complaint was filed' },
+  michigan: { name: 'Michigan', data: 'michigan', earliest: '2002-07-01', step: 6, compounds: true, cap: 13000, startName: 'filing date', startLabel: 'Date complaint filed' },
   georgia: { name: 'Georgia', data: 'prime', earliest: '2003-07-01', fixed: true },
   oklahoma: { name: 'Oklahoma', data: 'oklahoma', earliest: '2005-01-01', calendar: true, compounds: true },
   arizona: { name: 'Arizona', data: 'prime', earliest: '2011-07-20', fixed: true },
