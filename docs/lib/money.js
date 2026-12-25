@@ -11,7 +11,9 @@ export function parseMoney(value) {
 
 // 0 to 100 percent with up to 3 decimals.
 export function parseRate(value) {
-  const m = String(value ?? '').trim().replace(/\s*%$/, '').match(/^(\d{0,3})(?:\.(\d{0,3}))?$/);
+  const s = String(value ?? '').trim();
+  if (s.length > 20) return null;
+  const m = s.replace(/\s*%$/, '').match(/^(\d{0,3})(?:\.(\d{0,3}))?$/);
   if (!m || !(m[1] || m[2])) return null;
   const rate = Number(m[1]) * 1000 + Number((m[2] ?? '').padEnd(3, '0'));
   return rate <= 100_000 ? rate : null;

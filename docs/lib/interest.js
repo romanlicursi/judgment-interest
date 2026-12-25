@@ -30,9 +30,10 @@ function nextBusinessDay(iso) {
 }
 
 // Arizona waits for publication: the business day after the row's date, then one more.
+export const arizonaFrom = (date) => (date < ARIZONA_LAG_FROM ? date : nextBusinessDay(nextBusinessDay(date)));
 function primeOn(key, date) {
   if (key !== 'arizona' || date < ARIZONA_LAG_FROM) return rowOn(PRIME, date)[1];
-  return PRIME.findLast((r) => nextBusinessDay(nextBusinessDay(r[0])) <= date)[1];
+  return PRIME.findLast((r) => arizonaFrom(r[0]) <= date)[1];
 }
 const arizonaRate = (prime) => Math.min(10000, prime + 1000);
 
@@ -145,13 +146,13 @@ function read(key, input) {
   if (!amount) fail('amount', `Enter an amount more than $0 and at most ${fmt(MAX_CENTS).replace('.00', '')}, like 10000 or 10,000.50.`);
   const given = String(input.rate ?? '').trim() !== '';
   const rate = given ? parseRate(input.rate) : null;
-  if (given && rate === null) fail('rate', 'Enter a rate from 0 to 100 with up to 3 decimals, like 8.25. Or leave this blank.');
+  if (given && rate === null) fail('rate', `Enter a rate from 0 to ${(s.cap ?? 100000) / 1000} with up to 3 decimals, like 8.25. Or leave this blank.`);
   else if (given && s.cap && rate > s.cap) fail('rate', `${s.name} does not allow a rate above ${pct(s.cap)}. Check the rate in your judgment.`);
 
   const start = parseDate(input.start);
   const end = parseDate(input.end);
-  if (!start) fail('start', `Enter the ${startName}.`);
-  if (!end) fail('end', 'Enter the end date.');
+  if (!start) fail('start', `Enter the ${startName} as a full date.`);
+  if (!end) fail('end', 'Enter the end date as a full date.');
 
   if (start && start < s.earliest) {
     fail('start', `This ${s.name} calculator starts at ${fmtDate(s.earliest)}. Use a ${startName} on or after that day.`);
@@ -179,7 +180,9 @@ function read(key, input) {
 
 function notesFor(key, { amount, start, end, rate }, { interest, perDay, limit }) {
   const notes = [];
-  if (perDay !== null) notes.push(`Each day after ${fmtDate(end)} adds about ${fmt(perDay)}.`);
+  // Only simple interest at a fixed rate adds the same amount every day.
+  const steady = STATES[key].fixed && !STATES[key].compounds;
+  if (perDay !== null) notes.push(`${steady ? `Each day after ${fmtDate(end)}` : `The next day, ${fmtDate(addDays(end, 1))},`} adds about ${fmt(perDay)}.`);
   if (rate !== null) return notes;
 
   if (STATES[key].data === 'prime' && start > PRIME_LAST) {

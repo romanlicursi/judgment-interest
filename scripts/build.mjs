@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { RATES, CHECKED } from '../docs/data/rates.js';
 import { STATES, slug } from '../docs/data/states.js';
-import { officialRate } from '../docs/lib/interest.js';
+import { arizonaFrom, officialRate } from '../docs/lib/interest.js';
 import { fmtDate } from '../docs/lib/dates.js';
 import { pct } from '../docs/lib/money.js';
 
@@ -12,13 +12,13 @@ const SITE = 'Judgment interest calculators';
 
 const H15 = ['Federal Reserve H.15: bank prime loan rate', 'https://www.federalreserve.gov/releases/h15/'];
 const COMMON_GAPS = ['Contract rates, unless you type the rate in the rate field.', 'Partial payments.', 'Child support.', 'Judgments against the government.'];
-const DAYS = 'The start date does not count. The end date does. If your court also counts the start date, add one day of interest.';
+const DAYS = 'The start date does not count. The end date does. If your court also counts the start date, the interest is about one day higher.';
 
 const PAGES = {
   texas: {
     lede: 'Find the interest on a Texas judgment and see every line of the math.',
     sources: [['Texas Office of Consumer Credit Commissioner: interest rates', 'https://occc.texas.gov/publications/interest-rates/'], ['Texas Finance Code, Chapter 304', 'https://tcss.legis.texas.gov/resources/FI/htm/FI.304.htm']],
-    how: ['The rate for the month of the judgment applies. It does not change later.', 'Interest compounds once a year, on each anniversary of the judgment (Sec. 304.006).', 'A rate above 18% is not allowed (Sec. 304.002).', DAYS],
+    how: ['The rate for the month of the judgment applies. It does not change later.', 'Interest compounds once a year, on each anniversary of the judgment (Sec. 304.006).', 'A rate above 18% is not allowed (Sec. 304.002).', 'Sec. 304.005 says that interest begins on the date of the judgment. This calculator counts from the next day, so the judgment date itself adds no interest. If your court counts that date too, the interest is about one day higher.'],
   },
   ohio: {
     lede: 'Find the interest on an Ohio judgment and see the math.',
@@ -82,7 +82,7 @@ function rateTable(key) {
     case 'oklahoma': return table(['Year', 'Rate'], rows.map((r) => [r[0], pct(r[1])]));
     case 'new-jersey': return table(['Year', 'At or under the limit', 'Over the limit'], rows.map((r) => [r[0], pct(r[1]), pct(r[1] + 2000)]));
     case 'georgia': return table(['Prime rate from', 'Prime rate', 'Judgment rate'], rows.map((r) => [fmtDate(r[0]), pct(r[1]), pct(r[1] + 3000)]));
-    case 'arizona': return table(['Prime rate from', 'Prime rate', 'Judgment rate'], rows.map((r) => [fmtDate(r[0]), pct(r[1]), pct(Math.min(10000, r[1] + 1000))]));
+    case 'arizona': return table(['Judgments from', 'Prime rate', 'Judgment rate'], rows.map((r) => [fmtDate(arizonaFrom(r[0])), pct(r[1]), pct(Math.min(10000, r[1] + 1000))]));
     default: return table([key === 'michigan' ? 'Interval begins on or after' : 'Judgment entered on or after', 'Rate'], rows.map((r) => [fmtDate(r[0]), pct(r[1])]));
   }
 }
